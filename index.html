@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2119">
+  <meta name="description" content="مكتبة قرآنية لمحبي الشيخ محمد صديق المنشاوي">
+  <title>المنشاوي | مكتبة القرآن الكريم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">م</span><span><b>المنشاوي</b><small>مكتبة القرآن الكريم</small></span></a>
+    <nav><a href="#quran">القرآن الكريم</a><a href="#library">مكتبة التلاوات</a><a href="#videos">الفيديوهات</a><a href="#about">عن الشيخ</a></nav>
+    <a class="top-cta" href="#quran">ابدأ الاستماع <span>←</span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> مساحة تجمع محبي صوت القرآن</div>
+        <h1>حين يتلو <em>المنشاوي</em><br>تنصت القلوب</h1>
+        <p>رحلة بين آيات القرآن الكريم بصوت الشيخ محمد صديق المنشاوي؛ استمع، اقرأ، واكتشف روائع التلاوات.</p>
+        <div class="hero-actions"><a class="btn primary" href="#quran">تصفح القرآن <span>←</span></a><a class="btn secondary" href="#videos">شاهد الفيديوهات <span>▷</span></a></div>
+        <div class="hero-note"><span class="note-line"></span> القرآن الكريم · تلاوات خاشعة · مكتبة مرئية</div>
+      </div>
+      <div class="hero-art">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="portrait-frame"><div class="portrait-placeholder"><span class="calligraphy">﷽</span><span class="portrait-caption">محمد صديق المنشاوي</span><small>رحمه الله</small></div></div>
+        <div class="floating-seal">✦<small>صوتٌ<br>يبقى</small></div>
+        <div class="hero-quote">﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</div>
+      </div>
+    </section>
+
+    <section class="quick-stats">
+      <div><b>114</b><span>سورة من القرآن</span></div><div><b>30</b><span>جزءًا</span></div><div><b>∞</b><span>لحظات للتدبر</span></div>
+    </section>
+
+    <section class="section" id="quran">
+      <div class="section-heading"><div><span class="eyebrow">كلام الله</span><h2>القرآن الكريم</h2><p>اختر سورة لتقرأ آياتها وتستمع إلى التلاوة المتاحة.</p></div><div class="section-tag">قراءة واستماع</div></div>
+      <div class="quran-layout">
+        <aside class="surah-panel">
+          <div class="panel-title"><b>سور القرآن</b><span id="surahCount">114 سورة</span></div>
+          <input id="surahSearch" class="search" placeholder="ابحث عن سورة..." aria-label="ابحث عن سورة">
+          <div id="surahList" class="surah-list"><div class="loading">جارٍ تحميل السور...</div></div>
+        </aside>
+        <div class="reader-panel">
+          <div class="reader-top"><div><span class="reader-kicker">أنت الآن تقرأ</span><h3 id="currentSurah">الفاتحة</h3><small id="surahMeta">7 آيات · مكية</small></div><div class="ornament">۞</div></div>
+          <div class="bismillah" id="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+          <div id="ayahText" class="ayah-text"><div class="loading">جارٍ تحميل آيات القرآن الكريم...</div></div>
+          <div class="reader-footer"><span id="ayahStatus">اختر سورة للبدء</span><button id="copyAyah" class="small-button">نسخ الآيات</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="library">
+      <div class="section-heading"><div><span class="eyebrow">استمع بقلبك</span><h2>مكتبة التلاوات</h2><p>مكان مخصص لتلاوات الشيخ، ويمكنك إضافة تسجيلاتك من ملفات المشروع.</p></div></div>
+      <div class="audio-feature">
+        <div class="audio-icon">♫</div><div class="audio-info"><span>مشغل التلاوات</span><b id="audioTitle">لم تتم إضافة تلاوة بعد</b><small id="audioHint">أضف روابط التلاوات في قائمة AUDIO_TRACKS داخل app.js</small></div>
+        <audio id="audioPlayer" controls preload="none"></audio>
+      </div>
+      <div id="audioCatalog" class="audio-catalog"><div class="empty-state">ستظهر التلاوات هنا بعد إضافتها إلى مكتبة الموقع.</div></div>
+    </section>
+
+    <section class="section video-section" id="videos">
+      <div class="section-heading"><div><span class="eyebrow">من أرشيف التلاوات</span><h2>مكتبة الفيديوهات</h2><p>قسم مستقل لفيديوهات الشيخ التي ستضيفها داخل مستودع GitHub.</p></div><span class="section-tag">أرشيف مرئي</span></div>
+      <div id="videoGrid" class="video-grid"><div class="empty-state">لم تتم إضافة فيديوهات بعد. أضف ملفاتك داخل مجلد videos ثم سجلها في VIDEO_LIBRARY داخل app.js.</div></div>
+    </section>
+
+    <section class="about" id="about"><div class="about-symbol">۞</div><div><span class="eyebrow">عن صاحب الصوت</span><h2>الشيخ محمد صديق المنشاوي</h2><p>أحد أعلام التلاوة في مصر والعالم الإسلامي، عُرف بصوته الخاشع وأدائه المميز الذي ترك أثرًا عميقًا في قلوب محبي القرآن الكريم.</p></div></section>
+  </main>
+  <footer><div class="brand"><span class="brand-mark">م</span><span><b>المنشاوي</b><small>مكتبة القرآن الكريم</small></span></div><p>اللهم اجعل القرآن ربيع قلوبنا ونور صدورنا.</p><small>موقع محبي الشيخ محمد صديق المنشاوي</small></footer>
+  <script src="app.js"></script>
+</body>
+</html>
