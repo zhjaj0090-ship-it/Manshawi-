@@ -1,22 +1,25 @@
 /*
   مكتبة المنشاوي
-  لإضافة فيديو يدويًا: ارفع ملف MP4 مباشرة في المستودع (مثل 1.mp4) وأضف <article class="video-card"> داخل #videoGrid في index.html، أو أضفه إلى VIDEO_LIBRARY.
-  لإضافة تلاوة صوتية: أضف رابط MP3 مباشر إلى AUDIO_TRACKS.
+  - الفيديوهات: تُضاف يدويًا كبطاقات <article class="video-card"> داخل #videoGrid في index.html.
+  - التلاوات الصوتية: تعمل تلقائيًا لكل السور من alquran.cloud، ويمكنك أيضًا إضافة روابط مباشرة في AUDIO_TRACKS.
 */
 const QURAN_API = "https://api.alquran.cloud/v1";
+const AUDIO_EDITION = "ar.minshawi";
+
+// اختياري: أضف هنا فقط الروابط المخصصة التي تريد إظهارها كبطاقات إضافية
 const AUDIO_TRACKS = [
   // مثال:
-  // { title: "سورة مريم - تلاوة مجودة", category: "مجود", url: "https://example.com/maryam.mp3" }
+  // { title: "سورة مريم - تلاوة مجودة", category: "الشيخ محمد صديق المنشاوي", url: "https://example.com/019.mp3" }
 ];
-const VIDEO_LIBRARY = [
-  // اختياري: اتركها فارغة إذا كنت تضيف الفيديوهات يدويًا داخل index.html
-  // { title: "تلاوة خاشعة", description: "وصف مختصر للفيديو", src: "1.mp4", poster: "1.jpg" }
-];
+
+// تُترك فارغة للحفاظ على البطاقات المضافة يدويًا في index.html
+const VIDEO_LIBRARY = [];
 
 const $ = (id) => document.getElementById(id);
 let surahs = [];
 let currentSurah = null;
 let currentAyahs = [];
+let currentAudioAyahs = [];
 let activeAyah = 0;
 
 async function loadSurahs() {
@@ -47,15 +50,44 @@ function renderSurahs(items) {
   });
 }
 
+function playAyahAudio(index, autoAdvance = false) {
+  const ayahAudio = currentAudioAyahs[index];
+  if (!ayahAudio?.audio) return;
+  activeAyah = index;
+  document.querySelectorAll(".ayah").forEach((item, i) => item.classList.toggle("active", i === activeAyah));
+  $("ayahStatus").textContent = `الآية ${toArabicNumber(activeAyah + 1)} من ${currentSurah?.name || ""}`;
+  $("audioPlayer").src = ayahAudio.audio;
+  $("audioTitle").textContent = `سورة ${currentSurah?.name || ""} — آية ${toArabicNumber(activeAyah + 1)}`;
+  $("audioHint").textContent = "الشيخ محمد صديق المنشاوي";
+  $("audioPlayer").dataset.autoAdvance = autoAdvance ? "1" : "0";
+  $("audioPlayer").play().catch(() => {});
+}
+
 async function selectSurah(number) {
   $("ayahText").innerHTML = '<div class="loading">جارٍ تحميل الآيات...</div>';
   try {
-    const response = await fetch(`${QURAN_API}/surah/${number}`);
-    if (!response.ok) throw new Error("تعذر تحميل السورة");
-    const result = await response.json();
+    const [textRes, audioRes] = await Promise.all([
+      fetch(`${QURAN_API}/surah/${number}`),
+      fetch(`${QURAN_API}/surah/${number}/${AUDIO_EDITION}`).catch(() => null)
+    ]);
+    if (!textRes.ok) throw new Error("تعذر تحميل السورة");
+    const result = await textRes.json();
     currentSurah = result.data;
     currentAyahs = currentSurah.ayahs || [];
     activeAyah = 0;
+
+    if (audioRes && audioRes.ok) {
+      const audioData = await audioRes.json();
+      currentAudioAyahs = audioData?.data?.ayahs || [];
+      if (currentAudioAyahs[0]?.audio && !AUDIO_TRACKS.length) {
+        $("audioPlayer").src = currentAudioAyahs[0].audio;
+        $("audioTitle").textContent = `سورة ${currentSurah.name} — آية ١`;
+        $("audioHint").textContent = "الشيخ محمد صديق المنشاوي (اضغط تشغيل أو اختر آية)";
+      }
+    } else {
+      currentAudioAyahs = [];
+    }
+
     $("currentSurah").textContent = currentSurah.name;
     $("surahMeta").textContent = `${currentSurah.numberOfAyahs} آية · ${currentSurah.revelationType === "Meccan" ? "مكية" : "مدنية"}`;
     $("bismillah").style.display = number === 1 || number === 9 ? "none" : "block";
@@ -75,9 +107,14 @@ function renderAyahs() {
   `).join(" ");
   document.querySelectorAll(".ayah").forEach(node => {
     node.addEventListener("click", () => {
-      activeAyah = Number(node.dataset.index);
-      document.querySelectorAll(".ayah").forEach((item, i) => item.classList.toggle("active", i === activeAyah));
-      $("ayahStatus").textContent = `الآية ${toArabicNumber(activeAyah + 1)} من ${currentSurah.name}`;
+      const idx = Number(node.dataset.index);
+      if (currentAudioAyahs[idx]?.audio) {
+        playAyahAudio(idx, true);
+      } else {
+        activeAyah = idx;
+        document.querySelectorAll(".ayah").forEach((item, i) => item.classList.toggle("active", i === activeAyah));
+        $("ayahStatus").textContent = `الآية ${toArabicNumber(activeAyah + 1)} من ${currentSurah.name}`;
+      }
     });
   });
 }
@@ -89,7 +126,7 @@ function toArabicNumber(number) {
 function renderAudio() {
   const catalog = $("audioCatalog");
   if (!AUDIO_TRACKS.length) {
-    catalog.innerHTML = '<div class="empty-state">ستظهر التلاوات هنا بعد إضافة روابط MP3 داخل قائمة AUDIO_TRACKS في ملف app.js.</div>';
+    catalog.innerHTML = '<div class="empty-state">تلاوات جميع السور متاحة في المشغل أعلاه عند اختيار السورة، ويمكنك إضافة روابط مخصصة داخل AUDIO_TRACKS في app.js.</div>';
     return;
   }
   catalog.innerHTML = AUDIO_TRACKS.map((track, i) => `
@@ -104,11 +141,18 @@ function renderAudio() {
 function playTrack(index) {
   const track = AUDIO_TRACKS[index];
   if (!track?.url) return;
+  $("audioPlayer").dataset.autoAdvance = "0";
   $("audioPlayer").src = track.url;
   $("audioTitle").textContent = track.title;
   $("audioHint").textContent = track.category || "تلاوة للشيخ محمد صديق المنشاوي";
   $("audioPlayer").play().catch(() => {});
 }
+
+$("audioPlayer").addEventListener("ended", () => {
+  if ($("audioPlayer").dataset.autoAdvance === "1" && activeAyah + 1 < currentAudioAyahs.length) {
+    playAyahAudio(activeAyah + 1, true);
+  }
+});
 
 function renderVideos() {
   const grid = $("videoGrid");
