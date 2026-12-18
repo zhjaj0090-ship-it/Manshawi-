@@ -1,6 +1,6 @@
 /*
   مكتبة المنشاوي
-  لإضافة فيديو: ضع ملف MP4 داخل مجلد videos ثم أضف بياناته إلى VIDEO_LIBRARY.
+  لإضافة فيديو يدويًا: ارفع ملف MP4 مباشرة في المستودع (مثل 1.mp4) وأضف <article class="video-card"> داخل #videoGrid في index.html، أو أضفه إلى VIDEO_LIBRARY.
   لإضافة تلاوة صوتية: أضف رابط MP3 مباشر إلى AUDIO_TRACKS.
 */
 const QURAN_API = "https://api.alquran.cloud/v1";
@@ -9,8 +9,8 @@ const AUDIO_TRACKS = [
   // { title: "سورة مريم - تلاوة مجودة", category: "مجود", url: "https://example.com/maryam.mp3" }
 ];
 const VIDEO_LIBRARY = [
-  // مثال:
-  // { title: "تلاوة خاشعة", description: "وصف مختصر للفيديو", src: "videos/tilawa-01.mp4", poster: "videos/tilawa-01.jpg" }
+  // اختياري: اتركها فارغة إذا كنت تضيف الفيديوهات يدويًا داخل index.html
+  // { title: "تلاوة خاشعة", description: "وصف مختصر للفيديو", src: "1.mp4", poster: "1.jpg" }
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -112,18 +112,23 @@ function playTrack(index) {
 
 function renderVideos() {
   const grid = $("videoGrid");
-  if (!VIDEO_LIBRARY.length) {
-    grid.innerHTML = '<div class="empty-state">لم تتم إضافة فيديوهات بعد. ضع الفيديو داخل مجلد videos، ثم أضف مساره وعنوانه في قائمة VIDEO_LIBRARY بملف app.js.</div>';
+  if (!grid) return;
+
+  if (VIDEO_LIBRARY.length) {
+    grid.innerHTML = VIDEO_LIBRARY.map(video => `
+      <article class="video-card">
+        <video controls preload="metadata" ${video.poster ? `poster="${escapeAttr(video.poster)}"` : ""}>
+          <source src="${escapeAttr(video.src)}" type="video/mp4">
+          متصفحك لا يدعم تشغيل الفيديو.
+        </video>
+        <div class="video-details"><b>${escapeHTML(video.title)}</b><p>${escapeHTML(video.description || "من مكتبة فيديوهات الشيخ المنشاوي")}</p></div>
+      </article>`).join("");
     return;
   }
-  grid.innerHTML = VIDEO_LIBRARY.map(video => `
-    <article class="video-card">
-      <video controls preload="metadata" ${video.poster ? `poster="${escapeAttr(video.poster)}"` : ""}>
-        <source src="${escapeAttr(video.src)}" type="video/mp4">
-        متصفحك لا يدعم تشغيل الفيديو.
-      </video>
-      <div class="video-details"><b>${escapeHTML(video.title)}</b><p>${escapeHTML(video.description || "من مكتبة فيديوهات الشيخ المنشاوي")}</p></div>
-    </article>`).join("");
+
+  if (!grid.querySelector(".video-card")) {
+    grid.innerHTML = '<div class="empty-state">لم تتم إضافة فيديوهات بعد. ارفع ملف الفيديو مباشرة في المستودع ثم أضف بطاقة video-card داخل index.html.</div>';
+  }
 }
 
 function escapeHTML(value) {
